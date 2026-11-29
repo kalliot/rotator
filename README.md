@@ -39,6 +39,23 @@ Connections are:
 3. Direction buttons, clockwise or counterclockwise
 4. tiny 1.3 inch display to show some info.
 
+List of components
+
++ C1 noise filtering capasitor. This and R1 eat noises from measuring line. If you leave thes away, your
+  degree reading will wander quite a lot.
++ R1 resistor to noise filtering.
++ R2 voltage must be dropped before potentiometer.
++ R3 potentiometer smallest value should be more than zero voltages.
++ Snubber, this eats the induction from transformer primary, to save the relay contacts and
+  esp32 board.
++ SDA this goes to tiny i2c display - display is not in this drawing.
++ SCL this is going also to i2c display
+
+About measuring voltages from the potentiometer: I am reading potentiometer voltage with esp32 analog input.
+With attennuation value 6 db, the measured voltage should be between 150mV and 1,75v.
+
+![Schema](img/rot_schema.png)
+
 Features:
 1. Some pre-defined directions can be stored into esp32 flash memory, these directions are shown
    in the display, if antenna is turned close enough to these directions.
