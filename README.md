@@ -52,7 +52,7 @@ List of components
 + SCL this is going also to i2c display
 
 About measuring voltages from the potentiometer: I am reading potentiometer voltage with esp32 analog input.
-With attennuation value 6 db, the measured voltage should be between 150mV and 1,75v.
+With attennuation value 6 db, the measured voltage should be over 150mV and under 1,75v.
 
 ![Schema](img/rot_schema.png)
 
@@ -72,7 +72,7 @@ Features:
 
 Next picture is from the actual hardware. The casing and transformer were originally ( 40 years ago ) going to be
 a variable voltage power supply. It was staying quite a many years in my store. A short time ago I realized the 
-transformer is perfect to this project, so was the casing too. This is the reason there is cooling fins at the
+transformer is perfect to this project, so was the casing too. That's why there is cooling fins at the
 back side, and a voltage meter in front. I am using a robust mil-grade connector to the rotator, proto-pcb 
 under the esp32-relay board and so on. Rigid blue wires to the front relay are for 230v to the transformer and
 second relay handles the direction. Rigid black wire comes from transformers 24v coil, via a fuse.
@@ -87,7 +87,7 @@ Following screenshot is from web interface. Background is an OpenStreetmap layer
 in this map is not my house, it is Nastola Municipal house, currently under demolition. This position is coded in the
 javascript part as default location. Actual home location is received from mqtt, see the description on mqtt topics.
 On right you can see the shortcut buttons of various locations. These locations can be administered with the setup display.
-The two most top buttons are clockwise and counterclockwise buttons. 
+The two topmost buttons are clockwise and counterclockwise buttons.
 
 ![screenshot](img/rotator_prtsc.png)
 

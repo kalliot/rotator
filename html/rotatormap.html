@@ -76,6 +76,7 @@
 
 <div class="box">
 	<div id="activestatus">OFF</div>
+	<button id="syncmap" onpointerdown="publishPan();publishZoom();">Syncmap</button><br>
 	<button id="butCCW" onpointerdown="turnCCW();" onpointerup="stopTurn();">CCW</button><br>
 	<button id="butCW"  onpointerdown="turnCW();" onpointerup="stopTurn()">CW</button>
 	<hr>
@@ -95,6 +96,7 @@
 	var currentAngle = 0;
 	var homeCircle;
 	var currZoom = 16;
+	var panId = -1;
 	var targetVisible = false;
 	var hilitedPosButton = '-';
 	var myDevice = "none";
@@ -294,6 +296,21 @@
 		$('#targetRow').hide();
 	}
 
+	function getRandomInt(max)
+	{
+		return Math.floor(Math.random() * max);
+	}
+
+	function publishPan()
+	{
+		const center = map.getCenter();
+		panId = getRandomInt(100);
+		console.log("sending pan message, panId=", panId);
+        const content = '{"dev":"' + myDevice +'", "id": "pan"' +
+                    ',"lat":' + center.lat + ', "lng":' + center.lng + ',"panid":' + panId + '}';
+        mqtt.send(baseTopic + "/rotator/" + myDevice + "/map/pan", content, 0 , false);
+	}
+
 	function onMapClick(e) {
 		length = zoom2beamLen(currZoom);
 
@@ -305,14 +322,13 @@
 	}
 
 	function onZoomed(zoomLevel) {
-		currZoom = zoomLevel;
-
 		length = zoom2beamLen(zoomLevel);
 		if (targetVisible) targetPolygon.setLatLngs(buildPolygon(length, currentAngle));
 		rotatorPolygon.setLatLngs(buildPolygon(length, parseInt($('#beamAngle').html())));
 		map.removeLayer(decrOverlayGroup);
 		decrOverlayGroup = L.layerGroup().addTo(map);
 		drawDegreeCircle(map, [homeLat, homeLng], length / 8, 10, 30);
+		currZoom = zoomLevel;
 	}
 
 	function turnBeam(angle) {
@@ -322,6 +338,14 @@
 		$('#beamAngle').html(parseInt(angle));
 		rotatorPolygon.setLatLngs(buildPolygon(length, angle));
 	}
+
+	function publishZoom()
+    {
+        content = '{"dev":"' + myDevice +'", "id": "zoom"' +
+                    ',"value":' + currZoom + '}';
+        mqtt.send(baseTopic + "/rotator/" + myDevice + "/map/zoom", content, 0 , false);
+    }
+
 
 	function turnCW()
     {
@@ -365,7 +389,6 @@
 		hideTargetPolygon()
 		currentAngle = azimuth;
     }
-
 
 	map.on('click', onMapClick);
 	map.on('zoomend', function (e) {
@@ -446,6 +469,19 @@
         }
 
 		console.log("id=",obj.id);
+		if (obj.id == "zoom")
+		{
+			map.setZoom(obj.value);
+		}
+		if (obj.id == "pan")
+		{
+			if (panId == obj.panid)
+			{
+				console.log("panId is same what i send, not panning");
+				return;
+			}
+			map.panTo({ lat: obj.lat, lon: obj.lng});
+		}
 		if (obj.id == "homepos")
 		{
 			homeLat = obj.lat;
@@ -453,6 +489,7 @@
 			map.panTo({ lat: homeLat, lon: homeLng});
 			homeCircle.setLatLng([homeLat, homeLng]);
 			onZoomed(currZoom);
+			currCenter = [homeLat, homeLng];
 		}
 		else if (obj.id == "settings")
 		{
