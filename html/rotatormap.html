@@ -76,7 +76,7 @@
 
 <div class="box">
 	<div id="activestatus">OFF</div>
-	<button id="syncmap" onpointerdown="publishPan();publishZoom();">Syncmap</button><br>
+	<button id="syncmap" onpointerdown="publishSyncMap();">Syncmap</button><br>
 	<button id="butCCW" onpointerdown="turnCCW();" onpointerup="stopTurn();">CCW</button><br>
 	<button id="butCW"  onpointerdown="turnCW();" onpointerup="stopTurn()">CW</button>
 	<hr>
@@ -93,10 +93,10 @@
 <script>
     var targetPolygon;
 	var rotatorPolygon;
-	var currentAngle = 0;
+	var targetAngle = 0;
 	var homeCircle;
 	var currZoom = 16;
-	var panId = -1;
+	var syncId = -1;
 	var targetVisible = false;
 	var hilitedPosButton = '-';
 	var myDevice = "none";
@@ -183,8 +183,12 @@
 					   1200,
 					   450,
 					   250];
-		console.log(zoomLevel,meters[zoomLevel-1]);
-		return meters[zoomLevel-1];
+		if (zoomLevel > 0)
+		{
+			console.log(zoomLevel,meters[zoomLevel-1]);
+			return meters[zoomLevel-1];
+		}
+		return 9500000;
 	}
 	
 	function drawDegreeCircle(map, center, radiusMeters, stepDeg = 10, labelStepDeg = 30)
@@ -234,9 +238,9 @@
       }
 	}
 
-	function buildPolygon(length, angle)
+	function buildPolygon(length, angle, width)
 	{
-		const point1 = getDestinationPoint(homeLat, homeLng, angle - beamWidth / 2, length);
+		const point1 = getDestinationPoint(homeLat, homeLng, angle - width / 2, length);
 		const latlngs1 = [[homeLat, homeLng], point1];
 
 		const point2 = getDestinationPoint(homeLat, homeLng, angle -1, length * 1.1);
@@ -245,7 +249,7 @@
 		const point3 = getDestinationPoint(homeLat, homeLng, angle +1, length * 1.1);
 		const latlngs3 = [[homeLat, homeLng], point3];
 
-		const point4 = getDestinationPoint(homeLat, homeLng, angle + beamWidth / 2, length);
+		const point4 = getDestinationPoint(homeLat, homeLng, angle + width / 2, length);
 		const latlngs4 = [[homeLat, homeLng], point4];
 
 		return  [
@@ -273,7 +277,7 @@
 		const point1 = getDestinationPoint(homeLat, homeLng, 360 - beamWidth / 2, length);
 		const latlngs1 = [[homeLat, homeLng], point1];
 
-		const point2 = getDestinationPoint(homeLat, homeLng, currentAngle, length * 1.1);
+		const point2 = getDestinationPoint(homeLat, homeLng, targetAngle, length * 1.1);
 		const latlngs2 = [[homeLat, homeLng], point2];
 
 		const point3 = getDestinationPoint(homeLat, homeLng,  beamWidth / 2, length);
@@ -290,9 +294,8 @@
 
 	function hideTargetPolygon()
 	{
-		targetPolygon.setLatLngs(buildPolygon(2, currentAngle));
+		targetPolygon.setLatLngs(buildPolygon(2, targetAngle, beamWidth));
 		targetVisible = false;
-		$('#targetAngle').html('0');
 		$('#targetRow').hide();
 	}
 
@@ -301,14 +304,14 @@
 		return Math.floor(Math.random() * max);
 	}
 
-	function publishPan()
+	function publishSyncMap()
 	{
 		const center = map.getCenter();
-		panId = getRandomInt(100);
-		console.log("sending pan message, panId=", panId);
-        const content = '{"dev":"' + myDevice +'", "id": "pan"' +
-                    ',"lat":' + center.lat + ', "lng":' + center.lng + ',"panid":' + panId + '}';
-        mqtt.send(baseTopic + "/rotator/" + myDevice + "/map/pan", content, 0 , false);
+		syncId = getRandomInt(100);
+		console.log("sending pan message, syncId=", syncId);
+        const content = '{"dev":"' + myDevice + '", "id": "syncmap", "zoomlevel":' + currZoom +
+                    ',"lat":' + center.lat + ', "lng":' + center.lng + ',"syncid":' + syncId + '}';
+        mqtt.send(baseTopic + "/rotator/" + myDevice + "/map/syncmap", content, 0 , false);
 	}
 
 	function onMapClick(e) {
@@ -316,15 +319,15 @@
 
 		// now calculate azimuth from home to clicked point
 		console.log("mouse pos is", e.latlng.lat, e.latlng.lng, "length id", length);
-		currentAngle = calculateAzimuth(homeLat, homeLng, e.latlng.lat, e.latlng.lng);
-		console.log("angle from home to mouseptr is ", currentAngle);
-		startTurning(currentAngle);
+		targetAngle = calculateAzimuth(homeLat, homeLng, e.latlng.lat, e.latlng.lng);
+		console.log("angle from home to mouseptr is ", targetAngle);
+		startTurning(targetAngle);
 	}
 
 	function onZoomed(zoomLevel) {
 		length = zoom2beamLen(zoomLevel);
-		if (targetVisible) targetPolygon.setLatLngs(buildPolygon(length, currentAngle));
-		rotatorPolygon.setLatLngs(buildPolygon(length, parseInt($('#beamAngle').html())));
+		if (targetVisible) targetPolygon.setLatLngs(buildPolygon(length, parseInt($('#targetAngle').html()), beamWidth));
+		rotatorPolygon.setLatLngs(buildPolygon(length, parseInt($('#beamAngle').html()), beamWidth));
 		map.removeLayer(decrOverlayGroup);
 		decrOverlayGroup = L.layerGroup().addTo(map);
 		drawDegreeCircle(map, [homeLat, homeLng], length / 8, 10, 30);
@@ -332,19 +335,19 @@
 	}
 
 	function turnBeam(angle) {
-		length = length = zoom2beamLen(currZoom);
+		length = zoom2beamLen(currZoom);
 
 		console.log("beamlength is ", length);
 		$('#beamAngle').html(parseInt(angle));
-		rotatorPolygon.setLatLngs(buildPolygon(length, angle));
+		rotatorPolygon.setLatLngs(buildPolygon(length, angle, beamWidth));
 	}
 
-	function publishZoom()
-    {
-        content = '{"dev":"' + myDevice +'", "id": "zoom"' +
-                    ',"value":' + currZoom + '}';
-        mqtt.send(baseTopic + "/rotator/" + myDevice + "/map/zoom", content, 0 , false);
-    }
+	//function publishZoom()
+    //{
+    //    content = '{"dev":"' + myDevice +'", "id": "zoom"' +
+    //                ',"value":' + currZoom + '}';
+    //    mqtt.send(baseTopic + "/rotator/" + myDevice + "/map/zoom", content, 0 , false);
+    //}
 
 
 	function turnCW()
@@ -387,7 +390,7 @@
                   ',"name":"' + name + '"}';
         mqtt.send(baseTopic + "/rotator/" + myDevice + "/set", content, 0 , false);
 		hideTargetPolygon()
-		currentAngle = azimuth;
+		targetAngle = azimuth;
     }
 
 	map.on('click', onMapClick);
@@ -469,18 +472,21 @@
         }
 
 		console.log("id=",obj.id);
-		if (obj.id == "zoom")
+		if (obj.id == "syncmap")
 		{
-			map.setZoom(obj.value);
-		}
-		if (obj.id == "pan")
-		{
-			if (panId == obj.panid)
+			if (syncId == obj.syncid)
 			{
-				console.log("panId is same what i send, not panning");
+				console.log("syncId is same what i send, not panning");
 				return;
 			}
 			map.panTo({ lat: obj.lat, lon: obj.lng});
+			if (obj.zoomlevel != currZoom)
+			{
+				currZoom = obj.zoomlevel;
+				setTimeout(() => {
+					map.setZoom(obj.zoomlevel);
+				},150);
+			}
 		}
 		if (obj.id == "homepos")
 		{
@@ -521,7 +527,7 @@
 				{
 					targetVisible = true;
 					console.log(beamWidth);
-					targetPolygon.setLatLngs(buildPolygon(zoom2beamLen(currZoom), obj.target));
+					targetPolygon.setLatLngs(buildPolygon(zoom2beamLen(currZoom), obj.target, beamWidth));
 					$('#targetAngle').html(obj.target);
 				}
             }
@@ -533,7 +539,7 @@
 				{
 					targetVisible = true;
 					console.log(beamWidth);
-					targetPolygon.setLatLngs(buildPolygon(zoom2beamLen(currZoom), obj.target));
+					targetPolygon.setLatLngs(buildPolygon(zoom2beamLen(currZoom), obj.target, beamWidth));
 					$('#targetAngle').html(obj.target);
 				}
             }
