@@ -342,14 +342,6 @@
 		rotatorPolygon.setLatLngs(buildPolygon(length, angle, beamWidth));
 	}
 
-	//function publishZoom()
-    //{
-    //    content = '{"dev":"' + myDevice +'", "id": "zoom"' +
-    //                ',"value":' + currZoom + '}';
-    //    mqtt.send(baseTopic + "/rotator/" + myDevice + "/map/zoom", content, 0 , false);
-    //}
-
-
 	function turnCW()
     {
         currAzim = Number($('#targetazim').html());
@@ -380,7 +372,7 @@
         {
             content = '{"dev":"' + myDevice +'", "id": "newtarget"' +
                     ',"degr":' + parseInt(azim) + '}';
-                mqtt.send(baseTopic + "/rotator/" + myDevice + "/set", content, 0 , false);
+            mqtt.send(baseTopic + "/rotator/" + myDevice + "/set", content, 0 , false);
         }        
     }
 
