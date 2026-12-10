@@ -11,6 +11,7 @@
 - [rotation state](#state)
 - [calibrations](#calibrations)
 - [azimuth](#azimuth)
+- [mapsync](#mapsync-to-other-displays)
 
 + [topics from rotator to userinterface](#Next-the-topics-which-are-sent-to-userinterface).
 
@@ -188,6 +189,21 @@ BASETOPIC/rotator/ID/homepos
     "ts": 1794995428
 }
 ```
+
+### mapsync to other displays
+- BASETOPIC/rotator/ID/map/syncmap
+  When user presses syncmap button on the map interface, a syncmap is sent. The data contains
+  current zoomlevel of the map as well as map center position in latitude and longitude.
+```json
+{
+  "id": "syncmap",
+  "zoomlevel": 16,
+  "lat": 60.562520,
+  "lng": 25.889313,
+  "syncid": 45,
+}
+```
+
 ## Next the topics which are sent to userinterface
    Userinterfaces in this project are rotatormap.html ( map webgui ) and rotator.html (setup webgui).
    All the messages from userinterface are the "set" topic. What is actually done
@@ -326,4 +342,5 @@ BASETOPIC/rotator/ID/homepos
   "beamwidth": 10
 }
 ```
+
 

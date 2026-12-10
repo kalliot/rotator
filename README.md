@@ -41,8 +41,9 @@ Connections are:
 
 List of components
 
-+ C1 noise filtering capasitor. This and R1 eat noises from measuring line. If you leave thes away, your
++ C1 noise filtering capasitor. This and R1 eat noises from measuring line. If you leave these away, your
   degree reading will wander quite a lot.
++ C3 is the phasing condensator, which was originally inside CDE controller.
 + R1 resistor to noise filtering.
 + R2 voltage must be dropped before potentiometer.
 + R3 potentiometer smallest value should be more than zero voltages.
@@ -87,7 +88,8 @@ Following screenshot is from web interface. Background is an OpenStreetmap layer
 in this map is not my house, it is Nastola Municipal house, currently under demolition. This position is coded in the
 javascript part as default location. Actual home location is received from mqtt, see the description on mqtt topics.
 On right you can see the shortcut buttons of various locations. These locations can be administered with the setup display.
-The two topmost buttons are clockwise and counterclockwise buttons.
+The two topmost buttons are clockwise and counterclockwise buttons. Here is a short intro video [youtube](https://youtu.be/2plAB-qDuXU?si=pOlJVfRWMhHrwlxO),
+there I speak finnish, but I might record also an english version, let's see.
 
 ![screenshot](img/rotator_prtsc.png)
 
