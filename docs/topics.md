@@ -13,7 +13,7 @@
 - [azimuth](#azimuth)
 - [mapsync](#mapsync-to-other-displays)
 
-+ [topics from rotator to userinterface](#Next-the-topics-which-are-sent-to-userinterface).
++ [topics from user interface to rotator](#Next-the-topics-which-are-sent-from-userinterface-to-controller).
 
 - [Calibrate potentiometer digital value of 359 degrees](#calibrate-maximum-degrees)
 - [Calibrate potentiometer digital value of 0 degrees](#calibrate-minimum-degrees)
@@ -204,7 +204,7 @@ BASETOPIC/rotator/ID/homepos
 }
 ```
 
-## Next the topics which are sent to userinterface
+## Next the topics which are sent from userinterface to controller
    Userinterfaces in this project are rotatormap.html ( map webgui ) and rotator.html (setup webgui).
    All the messages from userinterface are the "set" topic. What is actually done
    is decided by the json "id" field.
